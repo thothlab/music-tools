@@ -482,6 +482,31 @@ def _find_cover_in(folder: Path, disc_hint: str | None) -> Path | None:
     return None
 
 
+def resolve_referenced_audio(folder: Path, name: str) -> Path | None:
+    """Resolve a CUE FILE reference to the actual file on disk.
+
+    CUE sheets are commonly authored against the original WAV and keep
+    `FILE "... .wav"` even after the audio was compressed to APE/FLAC/etc.
+    When the literal name is missing, fall back to a sibling with the same
+    stem and a supported audio extension.
+    """
+    direct = folder / name
+    if direct.exists():
+        return direct.resolve()
+    stem = Path(name).stem.lower()
+    try:
+        siblings = list(folder.iterdir())
+    except OSError:
+        return None
+    matches = sorted(
+        p for p in siblings
+        if p.is_file()
+        and p.suffix.lower() in SUPPORTED_AUDIO_EXTS
+        and p.stem.lower() == stem
+    )
+    return matches[0].resolve() if matches else None
+
+
 def _cue_references_existing_audio(cue_path: Path) -> bool:
     try:
         text = read_cue_text(cue_path)
@@ -497,7 +522,7 @@ def _cue_references_existing_audio(cue_path: Path) -> bool:
         if not match:
             continue
         saw_file = True
-        if not (folder / match.group(1)).exists():
+        if resolve_referenced_audio(folder, match.group(1)) is None:
             return False
     return saw_file
 
@@ -574,7 +599,8 @@ def resolve_audio_for_cue(
         audio_paths[key] = override
     elif distinct_files:
         for name in distinct_files:
-            audio_paths[name] = (cue_path.parent / name).resolve()
+            resolved = resolve_referenced_audio(cue_path.parent, name)
+            audio_paths[name] = resolved or (cue_path.parent / name).resolve()
     else:
         guess = first_audio_file(cue_path.parent)
         if guess is None:
