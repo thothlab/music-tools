@@ -978,9 +978,14 @@ def process_cue(
         duration = file_durations[file_name]
         track_artist = track.performer or cue.performer
         track_title = track.title or f"Track {track.number:02d}"
-        output_path = output_dir / format_track_filename(track.number, track_title, ext)
+        # Cue titles sometimes carry the track number ("01. Song"); strip it from
+        # the tag too, not just the filename — but only when it matches this
+        # track's own number, so a title that genuinely starts with a number is
+        # left alone.
+        clean_title = strip_redundant_track_prefix(track_title, track.number)
+        output_path = output_dir / format_track_filename(track.number, clean_title, ext)
         metadata = {
-            "title": track_title,
+            "title": clean_title,
             "artist": track_artist,
             "album": cue.title,
             "album_artist": cue.performer,
@@ -1002,7 +1007,7 @@ def process_cue(
             source_bit_depth=bit_depth,
         )
 
-        print(f"\n[{track.number:02d}] {track_title}")
+        print(f"\n[{track.number:02d}] {clean_title}")
         print(f"  start={track.start_seconds:.3f}s end={track.end_seconds:.3f}s")
         print(f"  -> {output_path}")
 
