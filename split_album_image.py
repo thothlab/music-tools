@@ -763,17 +763,25 @@ def build_output_dir(root: Path, album_artist: str, year: str, album_title: str)
 
 # A leading release year (1900-2099) followed by a non-digit, e.g. "1994. Title".
 _YEAR_PREFIX_RE = re.compile(r"^((?:19|20)\d{2})(\D.*)$", re.DOTALL)
+# A leading release year wrapped in brackets, e.g. "(1973) Title" / "[1973] Title".
+_YEAR_BRACKET_PREFIX_RE = re.compile(r"^[(\[]((?:19|20)\d{2})[)\]](.*)$", re.DOTALL)
 # Separator chars stripped between the year and the title (incl. comma).
 _YEAR_SEP_CHARS = " \t.,_-–—"
 
 
 def normalize_year_prefix(name: str) -> str:
-    """Normalize ``"1994. Title"`` / ``"1994, Title"`` / ``"1994 Title"`` -> ``"1994 - Title"``.
+    """Normalize ``"1994. Title"`` / ``"1994, Title"`` / ``"1994 Title"`` /
+    ``"(1973) Title"`` / ``"[1973] Title"`` -> ``"1994 - Title"``.
 
     Only touches a leading 4-digit year that is not already separated from the
     title by ``" - "``; only the *leading* separator is replaced, so the title's
     own dots and commas are kept.
     """
+    bracket = _YEAR_BRACKET_PREFIX_RE.match(name)
+    if bracket:
+        year, rest = bracket.group(1), bracket.group(2)
+        title = rest.lstrip(_YEAR_SEP_CHARS)
+        return f"{year} - {title}" if title else name
     match = _YEAR_PREFIX_RE.match(name)
     if not match:
         return name
