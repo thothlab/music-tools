@@ -488,7 +488,9 @@ def resolve_referenced_audio(folder: Path, name: str) -> Path | None:
     CUE sheets are commonly authored against the original WAV and keep
     `FILE "... .wav"` even after the audio was compressed to APE/FLAC/etc.
     When the literal name is missing, fall back to a sibling with the same
-    stem and a supported audio extension.
+    stem and a supported audio extension; failing that, if the folder holds
+    exactly one audio file, use it — a single-image release whose cue names a
+    renamed or otherwise mismatched source.
     """
     direct = folder / name
     if direct.exists():
@@ -498,13 +500,16 @@ def resolve_referenced_audio(folder: Path, name: str) -> Path | None:
         siblings = list(folder.iterdir())
     except OSError:
         return None
-    matches = sorted(
+    audio_siblings = [
         p for p in siblings
-        if p.is_file()
-        and p.suffix.lower() in SUPPORTED_AUDIO_EXTS
-        and p.stem.lower() == stem
-    )
-    return matches[0].resolve() if matches else None
+        if p.is_file() and p.suffix.lower() in SUPPORTED_AUDIO_EXTS
+    ]
+    matches = sorted(p for p in audio_siblings if p.stem.lower() == stem)
+    if matches:
+        return matches[0].resolve()
+    if len(audio_siblings) == 1:
+        return audio_siblings[0].resolve()
+    return None
 
 
 def _cue_references_existing_audio(cue_path: Path) -> bool:
