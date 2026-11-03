@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SOURCE_PATH="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE_PATH" ]; do
+  LINK_DIR="$(cd "$(dirname "$SOURCE_PATH")" && pwd)"
+  SOURCE_PATH="$(readlink "$SOURCE_PATH")"
+  [[ "$SOURCE_PATH" != /* ]] && SOURCE_PATH="$LINK_DIR/$SOURCE_PATH"
+done
+
+SCRIPT_DIR="$(cd "$(dirname "$SOURCE_PATH")" && pwd)"
+
+# Homebrew python refuses global pip installs (PEP 668), so mutagen lives in a repo-local venv.
+PYTHON="python3"
+if ! "$PYTHON" -c "import mutagen" 2>/dev/null; then
+  VENV="$SCRIPT_DIR/.venv"
+  if [ ! -x "$VENV/bin/python" ] || ! "$VENV/bin/python" -c "import mutagen" 2>/dev/null; then
+    echo "Setting up $VENV with mutagen..." >&2
+    python3 -m venv --clear "$VENV"
+    "$VENV/bin/python" -m pip install --quiet --disable-pip-version-check -r "$SCRIPT_DIR/requirements.txt"
+  fi
+  PYTHON="$VENV/bin/python"
+fi
+
+if [ $# -gt 0 ] && [[ "$1" != -* ]]; then
+  ROOT_DIR="$1"
+  shift
+else
+  ROOT_DIR="$PWD"
+fi
+
+exec "$PYTHON" "$SCRIPT_DIR/add_cover_art.py" --root "$ROOT_DIR" "$@"

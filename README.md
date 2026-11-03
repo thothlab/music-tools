@@ -204,3 +204,32 @@ music-apple
 music-apple "/Volumes/PHOTOS/Музыка"
 music-apple "/Volumes/PHOTOS/Музыка" --copy-artwork
 ```
+
+## music-cover / add_cover_art.py
+
+Find official album covers in the iTunes catalogue and embed them into every track (`.m4a`, `.flac`, `.mp3`), so Apple Music, Navidrome, VLC, etc. show the right artwork.
+
+### Requirements
+
+- `python3`, `ffmpeg`
+- `mutagen` (`requirements.txt`). The `music-cover` wrapper uses it from the system `python3` if available, otherwise it creates a repo-local `.venv` on first run and installs it there
+
+### Examples
+
+```bash
+music-cover                                         # current directory
+music-cover "/Volumes/PHOTOS/Музыка/Pink Floyd/Albums" --dry-run
+music-cover "/Volumes/PHOTOS/Музыка/Кино" --country ru
+music-cover "/Volumes/PHOTOS/Музыка/Some Album" --cover ~/Downloads/front.jpg
+```
+
+### How it works
+
+- Tracks are grouped into albums by tags (`albumartist`/`artist` + `album`), not by folder, so `Album CD1/` and `Album CD2/` share one lookup and one cover. When the `album` tag is missing, the folder name is used (`1969 - Ummagumma CD1` -> `Ummagumma`, year `1969`); `--artist` overrides the artist tag
+- The artist is resolved to an iTunes `artistId` first and the album is picked from the artist's full catalogue; a plain text search often returns other albums of the same artist instead
+- Matching: an exact title wins over a title with a trailing qualifier (`Meddle` -> `Meddle (2016 Remaster)`, `More` -> `More (Original Film Soundtrack)`). Editions whose name adds `Remix`, `Anniversary`, `Live`, `Deluxe`, ... are penalized unless the local title has that word too, so `The Dark Side of the Moon` gets the original cover, not the 50th anniversary one. Singles and EPs (`Title - Single`) are never used for an album: a title-track single usually has different artwork. The fallback text search is always restricted to the resolved artist
+- No confident match -> the album is skipped and listed in the failure report at the end (exit code 1). A wrong cover is worse than none; use `--cover FILE_OR_URL` for those
+- The largest artwork iTunes has is downloaded (usually 1400-1500px) and embedded as-is, without re-encoding
+- Tracks that already have a cover are skipped; `--force` replaces them
+- Tags are edited in place. Each file is backed up, the decoded audio checksum is compared before and after the write, and the original is restored on mismatch. `--no-verify` skips this for speed
+- `--country` picks the iTunes storefront (default `us`); Russian artists are often only found with `--country ru`
