@@ -42,7 +42,7 @@ COVER_NEGATIVE_KEYWORDS = (
 )
 # Matches per-disc subfolder names like "CD1", "CD 1", "Disc 2", "Disk-3".
 DISC_DIR_RE = re.compile(r"^(?:cd|disc|disk|disco)[\s._-]*\d+", re.IGNORECASE)
-DEFAULT_APPLE_OUTPUT_ROOT = "/Volumes/PHOTOS/Музыка-Apple"
+DEFAULT_APPLE_OUTPUT_ROOT = "/Volumes/PROJECTS/Музыка-Apple"
 APPLE_ALAC_SAMPLE_RATE = "96000"
 APPLE_ALAC_SAMPLE_FMT = "s32"
 APPLE_ALAC_MAX_RATE = 96000

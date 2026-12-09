@@ -31,7 +31,7 @@ Split to track-based FLAC:
 
 ```bash
 python3 split_album_image.py \
-  --input-dir "/Volumes/PHOTOS/Музыка/Some Album" \
+  --input-dir "/Volumes/PROJECTS/Музыка/Some Album" \
   --format flac
 ```
 
@@ -39,16 +39,16 @@ Split to ALAC for Apple Music import:
 
 ```bash
 python3 split_album_image.py \
-  --input-dir "/Volumes/PHOTOS/Музыка/Some Album" \
+  --input-dir "/Volumes/PROJECTS/Музыка/Some Album" \
   --format alac \
-  --output-root "/Volumes/PHOTOS/Музыка-Apple"
+  --output-root "/Volumes/PROJECTS/Музыка-Apple"
 ```
 
 Apple Music preset:
 
 ```bash
 python3 split_album_image.py \
-  --input-dir "/Volumes/PHOTOS/Музыка/Some Album" \
+  --input-dir "/Volumes/PROJECTS/Музыка/Some Album" \
   --apple-library
 ```
 
@@ -56,7 +56,7 @@ Dry run:
 
 ```bash
 python3 split_album_image.py \
-  --input-dir "/Volumes/PHOTOS/Музыка/Some Album" \
+  --input-dir "/Volumes/PROJECTS/Музыка/Some Album" \
   --format flac \
   --dry-run
 ```
@@ -84,7 +84,7 @@ By default:
 - `--copy-artwork` gathers image files from the release root and from any recognized artwork subfolder (`Covers/`, `Art/`, `Artwork/`, `Scans/`, `tiff/`, ...) and copies them into a single `Covers/` folder in the output, flattening the differently-named source folders into one place (for a multi-disc box, once into the release root next to `CD1/`, `CD2/`, ...). Non-image files (logs, `.inf`, ...) are skipped; `.tif/.tiff/.bmp/.gif/.webp` are copied alongside `.jpg/.png`
 - `--apple-library` implies:
   - `--format alac`
-  - output root `/Volumes/PHOTOS/Музыка-Apple`
+  - output root `/Volumes/PROJECTS/Музыка-Apple`
   - tag normalization
 - `--normalize-tags` applies conservative cleanup for messy cue sheets:
   - de-duplicates album artist lists
@@ -102,7 +102,7 @@ Preview a whole tree:
 
 ```bash
 python3 music-tools/batch_split_cues.py \
-  --root "/Volumes/PHOTOS/Музыка" \
+  --root "/Volumes/PROJECTS/Музыка" \
   --format alac \
   --dry-run
 ```
@@ -111,7 +111,7 @@ Process the tree for Apple Music friendly output:
 
 ```bash
 python3 music-tools/batch_split_cues.py \
-  --root "/Volumes/PHOTOS/Музыка" \
+  --root "/Volumes/PROJECTS/Музыка" \
   --apple-library
 ```
 
@@ -124,7 +124,7 @@ into one Apple-friendly ALAC library:
 
 ```bash
 python3 music-tools/batch_split_cues.py \
-  --root "/Volumes/PHOTOS/Музыка" \
+  --root "/Volumes/PROJECTS/Музыка" \
   --apple-library \
   --copy-non-cue-alac
 ```
@@ -133,7 +133,7 @@ Preserve the original directory structure under the Apple output root:
 
 ```bash
 python3 music-tools/batch_split_cues.py \
-  --root "/Volumes/PHOTOS/Музыка" \
+  --root "/Volumes/PROJECTS/Музыка" \
   --apple-library \
   --copy-non-cue-alac \
   --preserve-structure
@@ -143,7 +143,7 @@ Also copy artwork folders/images alongside the converted tracks:
 
 ```bash
 python3 music-tools/batch_split_cues.py \
-  --root "/Volumes/PHOTOS/Музыка" \
+  --root "/Volumes/PROJECTS/Музыка" \
   --apple-library \
   --copy-artwork
 ```
@@ -151,13 +151,13 @@ python3 music-tools/batch_split_cues.py \
 In this mode:
 
 ```text
-/Volumes/PHOTOS/Музыка/Artist/Album
+/Volumes/PROJECTS/Музыка/Artist/Album
 ```
 
 becomes:
 
 ```text
-/Volumes/PHOTOS/Музыка-Apple/Artist/Album
+/Volumes/PROJECTS/Музыка-Apple/Artist/Album
 ```
 
 ### Failure report
@@ -169,8 +169,8 @@ a second pass:
 
 ```text
 Finished with 2 failure(s):
-  [CUE] /Volumes/PHOTOS/Музыка/Artist/Some Broken Album
-  [TRACK] /Volumes/PHOTOS/Музыка/Artist/Another Folder
+  [CUE] /Volumes/PROJECTS/Музыка/Artist/Some Broken Album
+  [TRACK] /Volumes/PROJECTS/Музыка/Artist/Another Folder
 ```
 
 ## convert_track_album.py
@@ -181,7 +181,7 @@ Convert an already track-based album folder into `ALAC`, preserving tags and emb
 
 ```bash
 python3 music-tools/convert_track_album.py \
-  --input-dir "/Volumes/PHOTOS/Музыка/1993 - Gary Moore - Blues Alive (2LP, Virgin, V2716, UK&EU, 24-96)" \
+  --input-dir "/Volumes/PROJECTS/Музыка/1993 - Gary Moore - Blues Alive (2LP, Virgin, V2716, UK&EU, 24-96)" \
   --apple-library
 ```
 
@@ -201,8 +201,8 @@ Example:
 
 ```bash
 music-apple
-music-apple "/Volumes/PHOTOS/Музыка"
-music-apple "/Volumes/PHOTOS/Музыка" --copy-artwork
+music-apple "/Volumes/PROJECTS/Музыка"
+music-apple "/Volumes/PROJECTS/Музыка" --copy-artwork
 ```
 
 ## music-cover / add_cover_art.py
@@ -218,9 +218,9 @@ Find official album covers in the iTunes catalogue and embed them into every tra
 
 ```bash
 music-cover                                         # current directory
-music-cover "/Volumes/PHOTOS/Музыка/Pink Floyd/Albums" --dry-run
-music-cover "/Volumes/PHOTOS/Музыка/Кино" --country ru
-music-cover "/Volumes/PHOTOS/Музыка/Some Album" --cover ~/Downloads/front.jpg
+music-cover "/Volumes/PROJECTS/Музыка/Pink Floyd/Albums" --dry-run
+music-cover "/Volumes/PROJECTS/Музыка/Кино" --country ru
+music-cover "/Volumes/PROJECTS/Музыка/Some Album" --cover ~/Downloads/front.jpg
 ```
 
 ### How it works
